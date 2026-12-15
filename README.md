@@ -1,40 +1,42 @@
-# nemo-speech
+# cohere-transcribe-2-container-image
 
-A CPU-only container image of [NeMo-Speech.cpp](https://github.com/NVIDIA/NeMo-Speech.cpp)'s
-`nemo-speech serve`, with the
-[Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)
-q8_0 GGUF baked in. NVIDIA publishes release tarballs but no image, and the upstream Dockerfile
-builds for CUDA.
+A CPU-only container image of [CrispASR](https://github.com/CrispStrobe/CrispASR)'s server, with
+[Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) baked in
+as the [q8_0 GGUF](https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF). Neither CrispASR
+nor Cohere publishes a CPU image.
 
 The image needs no network access at run time. It serves OpenAI's `/v1/audio/transcriptions` on
-port 8080 and runs as UID 65532.
+port 8080 and runs as UID 65532. `GET /health` answers 503 while the model loads and 200 once it
+is ready. The server ignores the request's `model` field.
 
 ```sh
-podman run --rm -p 8080:8080 ghcr.io/marcusleg/nemo-speech:0.3.0
-curl http://127.0.0.1:8080/v1/audio/transcriptions \
-    -F model=nemotron-3.5-asr-streaming-0.6b.q8_0 -F file=@command.wav
+podman run --rm -p 8080:8080 ghcr.io/marcusleg/cohere-transcribe-2-container-image:0.8.60
+curl http://127.0.0.1:8080/v1/audio/transcriptions -F model=cohere -F file=@command.wav
 ```
 
-The model detects the spoken language (40 locales, including German and English) when the
-request has no `language`, or an empty one. Any language it knows, including a bare `en`, forces
-that language, so a client that always sends one loses detection.
+The model knows 14 languages, German and English among them. It detects the spoken language when
+the request has no `language`, or an empty one. Any other value forces that language.
 
 ## Contents
 
 | | Pinned by |
 |---|---|
-| NeMo-Speech.cpp CPU release for linux/x86_64 | `NEMO_SPEECH_VERSION`, verified against the release's `.sha256` file |
-| `nemotron-3.5-asr-streaming-0.6b.q8_0.gguf` | `MODEL_REVISION` (Hugging Face commit) and `MODEL_SHA256` |
+| CrispASR CPU release for linux/x86_64 (AVX2) | `CRISPASR_VERSION` and `CRISPASR_SHA256` |
+| `cohere-transcribe-2-nano-q8_0.gguf` | `MODEL_REVISION` (Hugging Face commit) and `MODEL_SHA256` |
 | Debian trixie-slim | digest |
 
+CrispASR publishes no checksum file for its Linux tarballs; `CRISPASR_SHA256` is the digest GitHub
+records for the release asset (`gh release view v<version> -R CrispStrobe/CrispASR --json assets`).
+
 Dependabot keeps the base image digest and the workflow actions current. It does not track
-`NEMO_SPEECH_VERSION` or the model pins; bump those by hand.
+`CRISPASR_VERSION` or the model pins; bump those by hand.
 
 ## Releasing
 
-Push a tag that names the `NEMO_SPEECH_VERSION` in the `Containerfile`, such as `v0.3.0`.
-A rebuild of the same version (a new model or base image) adds a suffix, such as `v0.3.0-2`.
-The release workflow smoke-tests the image and publishes `ghcr.io/marcusleg/nemo-speech:<version>`.
+Push a tag that names the `CRISPASR_VERSION` in the `Containerfile`, such as `v0.8.60`. A rebuild
+of the same version (a new model or base image) adds a suffix, such as `v0.8.60-2`. The release
+workflow smoke-tests the image and publishes
+`ghcr.io/marcusleg/cohere-transcribe-2-container-image:<version>`.
 
 ```sh
 scripts/smoke-test-image.sh <image>   # CONTAINER_ENGINE=podman to use podman
@@ -42,6 +44,6 @@ scripts/smoke-test-image.sh <image>   # CONTAINER_ENGINE=podman to use podman
 
 ## Licenses
 
-The files in this repository are MIT-licensed. NeMo-Speech.cpp is Apache-2.0; its license and
-third-party notices ship in the image under `/opt/nemo-speech/share`. The Nemotron model is
-licensed under [OpenMDW-1.1](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b).
+The files in this repository are MIT-licensed. CrispASR is MIT-licensed; its license and
+third-party notices ship in the image under `/opt/crispasr`. Cohere Transcribe 2 Nano is
+licensed under Apache-2.0.

@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # The Debian base image digest in the Containerfile. NEMO_SPEECH_VERSION and
+  # The Debian base image digest in the Containerfile. CRISPASR_VERSION and
   # the model pins are plain ARGs that Dependabot does not track.
   - package-ecosystem: docker
     directory: /

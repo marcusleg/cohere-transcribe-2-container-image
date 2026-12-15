@@ -19,7 +19,7 @@ jobs:
           file: Containerfile
           platforms: linux/amd64
           load: true
-          tags: nemo-speech:smoke-test
+          tags: cohere-transcribe:smoke-test
           cache-from: type=gha,scope=ci-image
           cache-to: type=gha,mode=max,scope=ci-image
-      - run: scripts/smoke-test-image.sh nemo-speech:smoke-test
+      - run: scripts/smoke-test-image.sh cohere-transcribe:smoke-test
