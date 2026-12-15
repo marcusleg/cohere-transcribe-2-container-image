@@ -1,9 +1,9 @@
 name: Release
 
-# Pushing a tag such as v0.3.0 builds the image, smoke-tests it and publishes
-# it to GHCR. The tag must name the NeMo-Speech.cpp version in the
+# Pushing a tag such as v0.8.60 builds the image, smoke-tests it and publishes
+# it to GHCR. The tag must name the CrispASR version in the
 # Containerfile; a rebuild of the same version (a new model or base image)
-# adds a suffix, such as v0.3.0-2.
+# adds a suffix, such as v0.8.60-2.
 on:
   push:
     tags:
@@ -26,11 +26,11 @@ jobs:
 
       - name: Check the tag matches the Containerfile
         run: |
-          version=$(sed -n 's/^ARG NEMO_SPEECH_VERSION=//p' Containerfile)
+          version=$(sed -n 's/^ARG CRISPASR_VERSION=//p' Containerfile)
           case "$GITHUB_REF_NAME" in
             "v$version" | "v$version"-*) ;;
             *)
-              echo "::error::tag $GITHUB_REF_NAME doesn't match NEMO_SPEECH_VERSION $version"
+              echo "::error::tag $GITHUB_REF_NAME doesn't match CRISPASR_VERSION $version"
               exit 1
               ;;
           esac
@@ -44,12 +44,12 @@ jobs:
           file: Containerfile
           platforms: linux/amd64
           load: true
-          tags: nemo-speech:smoke-test
+          tags: cohere-transcribe:smoke-test
           cache-from: type=gha,scope=release
           cache-to: type=gha,mode=max,scope=release
 
       - name: Smoke-test the image
-        run: scripts/smoke-test-image.sh nemo-speech:smoke-test
+        run: scripts/smoke-test-image.sh cohere-transcribe:smoke-test
 
       - uses: docker/login-action@v4
         with:
