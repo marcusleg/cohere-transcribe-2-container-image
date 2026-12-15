@@ -15,7 +15,9 @@ curl http://127.0.0.1:8080/v1/audio/transcriptions -F model=cohere -F file=@comm
 ```
 
 The model knows 14 languages, German and English among them. It detects the spoken language when
-the request has no `language`, or an empty one. Any other value forces that language.
+the request has no `language`, or an empty one. Any other value is only a hint: the model can
+still transcribe in the language it hears, so a German clip sent with `language=en` comes back in
+German.
 
 ## Contents
 
